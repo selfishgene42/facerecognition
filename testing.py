@@ -27,7 +27,6 @@ face_locations = []
 face_encodings = []
 face_names = []
 process_this_frame = True
-facedetected = False
 
 
 while True:
@@ -54,7 +53,6 @@ while True:
                 known_face_encodings, face_encoding
             )  # TODO
             name = "Unknown"
-            facedetected = False
 
             face_distances = face_recognition.face_distance(
                 known_face_encodings, face_encoding
@@ -63,7 +61,6 @@ while True:
             if matches[best_match_index]:
                 name = known_face_names[best_match_index]  # TODO
                 print(known_face_names[best_match_index])
-                facedetected = True
 
             face_names.append(name)
 
@@ -77,24 +74,14 @@ while True:
         bottom *= 4
         left *= 4
 
-        # Draw a box around the box
-    if facedetected == True:
-        cv2.rectangle(frame, (left, top), (right, bottom), (0, 255, 0), 2)
+        # Green for a known face, red for an unknown one (OpenCV colors are BGR)
+        color = (0, 255, 0) if name != "Unknown" else (0, 0, 255)
+
+        # Draw a box around the face
+        cv2.rectangle(frame, (left, top), (right, bottom), color, 2)
 
         # Draw a label with a name below the face
-        cv2.rectangle(
-            frame, (left, bottom - 35), (right, bottom), (0, 255, 0), cv2.FILLED
-        )
-        font = cv2.FONT_HERSHEY_DUPLEX
-        cv2.putText(frame, name, (left + 6, bottom - 6), font, 1.0, (255, 255, 255), 1)
-
-    elif facedetected == False:
-        cv2.rectangle(frame, (left, top), (right, bottom), (0, 0, 255), 2)
-
-        # Draw a label with a name below
-        cv2.rectangle(
-            frame, (left, bottom - 35), (right, bottom), (0, 0, 255), cv2.FILLED
-        )
+        cv2.rectangle(frame, (left, bottom - 35), (right, bottom), color, cv2.FILLED)
         font = cv2.FONT_HERSHEY_DUPLEX
         cv2.putText(frame, name, (left + 6, bottom - 6), font, 1.0, (255, 255, 255), 1)
 
